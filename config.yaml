@@ -1,0 +1,59 @@
+# 输入数据配置
+input:
+  # STL 模型路径。若模型在导出时已“正着放”，后续按 Z 取高度会更稳定。
+  stl_path: "./sample/904_final-r0.stl"
+  # 模型缩放倍数。坐标单位已正确时保持 1.0。
+  mesh_scale: 1.0
+
+# 点云预处理
+preprocess:
+  # 从 STL 表面采样的点数。越大越细，但运行更慢。
+  sample_points: 120000
+  # 体素下采样尺寸。越大点越稀，越小细节保留越多。
+  voxel_size: 0.08
+  # 统计离群点去除时，每个点参考的近邻数。
+  outlier_nb_neighbors: 20
+  # 统计离群点去除阈值。越大越宽松，越小越严格。
+  outlier_std_ratio: 2.0
+  # 法向估计时使用的近邻数。
+  normal_k: 30
+
+# 候选石位/镶爪区域检测
+candidate_detection:
+  # 先按高度做预筛选：取“高度位于该百分位以上”的点。
+  # 例如 92.0 表示只保留最高约 8% 的点。
+  top_percentile: 92.0
+  # DBSCAN 邻域半径（单位与模型坐标一致，通常是 mm）。
+  # 太小会全部变噪声，太大可能把相邻石位并成一个簇。
+  dbscan_eps: 0.55
+  # DBSCAN 最小样本数。越大越严格，越小越容易产生碎小簇。
+  dbscan_min_samples: 20
+  # 最多保留多少个候选簇，防止异常情况下候选过多。
+  max_clusters: 400
+
+# 每个候选簇内部的 3 个峰值点提取
+peak_extraction:
+  # 在候选簇内部再次按局部高度取高点。
+  local_top_percentile: 88.0
+  # 在局部高点里再做 DBSCAN，用于把若干峰值区域分开。
+  peak_dbscan_eps: 0.12
+  # 局部峰值 DBSCAN 的最小样本数。
+  peak_dbscan_min_samples: 8
+  # 单个候选簇最多参与分析的点数，避免异常大簇拖慢计算。
+  max_points_per_candidate: 2000
+
+# 位姿输出定义
+pose:
+  # 工具默认朝向偏置。当前仅作保留字段，后续可扩展姿态标定。
+  tool_direction_bias: [0.0, 0.0, 1.0]
+  # 输出 A 轴名称。
+  a_axis_name: "roll_x"
+  # 输出 B 轴名称。
+  b_axis_name: "pitch_y"
+
+# 输出文件
+output:
+  # 最终五轴教导点 CSV。
+  csv_path: "./output/teach_points.csv"
+  # 调试明细 JSON，包含 center / normal / red_points 等。
+  debug_json_path: "./output/debug_result.json"
