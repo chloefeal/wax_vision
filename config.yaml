@@ -1,7 +1,7 @@
 # 输入数据配置
 input:
   # STL 模型路径。若模型在导出时已“正着放”，后续按 Z 取高度会更稳定。
-  stl_path: "./sample/904_final-r0.stl"
+  stl_path: "./sample/input.stl"
   # 模型缩放倍数。坐标单位已正确时保持 1.0。
   mesh_scale: 1.0
 
